@@ -1,10 +1,20 @@
+// Paste your live Render backend URL here once deployed (e.g., "https://daily-expenses-api.onrender.com")
+const DEFAULT_CLOUD_API_URL = "https://YOUR-RENDER-APP.onrender.com";
+
 function getDefaultApiBaseUrl() {
+  const hasCloudUrl =
+    DEFAULT_CLOUD_API_URL && !DEFAULT_CLOUD_API_URL.includes("YOUR-RENDER-APP");
+
   if (window.location.protocol === "file:") {
-    return "http://10.0.2.2:8000";
+    return hasCloudUrl ? DEFAULT_CLOUD_API_URL : "http://10.0.2.2:8000";
   }
-  return window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
-    ? "http://127.0.0.1:8000"
-    : `http://${window.location.hostname}:8000`;
+  if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+    return "http://127.0.0.1:8000";
+  }
+  if (window.location.protocol === "https:") {
+    return hasCloudUrl ? DEFAULT_CLOUD_API_URL : `http://${window.location.hostname}:8000`;
+  }
+  return `http://${window.location.hostname}:8000`;
 }
 
 let API_BASE_URL = localStorage.getItem("api_base_url") || getDefaultApiBaseUrl();
