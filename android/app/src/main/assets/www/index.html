@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Expenses</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-top">
+        <h1>Daily Expenses</h1>
+        <div class="header-actions">
+          <button id="btn-server-settings" class="btn-export" type="button" title="Server IP">⚙️</button>
+          <button id="btn-export-csv" class="btn-export" type="button" title="Export CSV">Export CSV</button>
+          <span id="api-status" class="status-pill status-offline">Offline</span>
+        </div>
+      </div>
+
+      <div class="month-bar">
+        <label for="monthSelect" class="period-label">📅 Period:</label>
+        <select id="monthSelect" aria-label="Filter by period">
+          <option value="">All Time</option>
+        </select>
+        <button id="btn-all-time" class="btn-secondary btn-compact hidden" type="button">All Time</button>
+      </div>
+
+      <section class="hero-card">
+        <div class="hero-label">Total Expenses</div>
+        <div id="total-expenses" class="hero-amount">₹0.00</div>
+        <div id="transaction-count" class="hero-subtext">0 transactions</div>
+      </section>
+
+      <nav class="tab-bar" aria-label="Views">
+        <button id="tab-transactions" class="tab-btn active" type="button">Transactions</button>
+        <button id="tab-breakdown" class="tab-btn" type="button">Category Breakdown</button>
+      </nav>
+    </header>
+
+    <main class="app-main">
+      <!-- Transactions View -->
+      <section id="view-transactions" class="view active">
+        <div class="search-bar">
+          <input id="filter-search" type="search" placeholder="Search title or notes..." aria-label="Search expenses" />
+        </div>
+        <div class="filter-bar">
+          <select id="filter-category" aria-label="Filter by category">
+            <option value="">All Categories</option>
+            <option value="Food">Food</option>
+            <option value="Transport">Transport</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Bills">Bills</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Other">Other</option>
+          </select>
+          <input id="filter-date" type="date" aria-label="Filter by date" />
+          <button id="btn-clear-filters" class="btn-secondary" type="button">Clear</button>
+        </div>
+
+        <div id="expenses-list" class="expenses-list"></div>
+      </section>
+
+      <!-- Category Breakdown View -->
+      <section id="view-breakdown" class="view">
+        <div class="insights-grid">
+          <div class="insight-card">
+            <div class="insight-label">Daily Average</div>
+            <div id="insight-daily-avg" class="insight-value">₹0.00</div>
+          </div>
+          <div class="insight-card">
+            <div class="insight-label">Highest Expense</div>
+            <div id="insight-highest" class="insight-value">₹0.00</div>
+            <div id="insight-highest-sub" class="insight-sub">—</div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">7-Day Spending Trend</div>
+          <div id="daily-chart" class="daily-chart"></div>
+        </div>
+
+        <div id="breakdown-list" class="breakdown-list"></div>
+      </section>
+    </main>
+
+    <button id="fab-add" class="fab" type="button" aria-label="Add Expense">+</button>
+  </div>
+
+  <!-- Add / Edit Expense Modal -->
+  <div id="expense-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">Add Expense</h2>
+        <button id="btn-close-modal" class="icon-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <form id="expense-form" class="modal-form">
+        <input type="hidden" id="expense-id" />
+
+        <div class="form-group">
+          <label for="expense-title">Title *</label>
+          <input id="expense-title" type="text" placeholder="e.g., Lunch, Bus Ticket" maxlength="100" required />
+        </div>
+
+        <div class="form-group">
+          <label for="expense-amount">Amount (₹) *</label>
+          <input id="expense-amount" type="number" step="0.01" min="0.01" placeholder="0.00" required />
+        </div>
+
+        <div class="form-group">
+          <label for="expense-category">Category *</label>
+          <select id="expense-category" required>
+            <option value="Food">Food</option>
+            <option value="Transport">Transport</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Bills">Bills</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="expense-date">Date *</label>
+          <input id="expense-date" type="date" required />
+        </div>
+
+        <div class="form-group">
+          <label for="expense-notes">Notes (Optional)</label>
+          <input id="expense-notes" type="text" placeholder="Add a short note" maxlength="255" />
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-cancel-modal" class="btn-secondary" type="button">Cancel</button>
+          <button class="btn-primary" type="submit">Save Expense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop confirm-backdrop hidden" role="dialog" aria-modal="true"
+    aria-labelledby="confirm-title">
+    <div class="modal-card confirm-card">
+      <div class="modal-header">
+        <h2 id="confirm-title">Delete Expense</h2>
+      </div>
+      <p id="confirm-message" class="confirm-message"></p>
+      <div class="modal-actions confirm-actions">
+        <button id="btn-confirm-cancel" class="btn-secondary" type="button">Cancel</button>
+        <button id="btn-confirm-ok" class="btn-danger" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Server IP Settings Modal -->
+  <div id="serverModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="server-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="server-modal-title">Server Connection</h2>
+        <button id="btn-close-server" class="icon-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <form id="server-form" class="modal-form">
+        <div class="form-group">
+          <label for="server-url-input">Backend API URL</label>
+          <input id="server-url-input" type="url" placeholder="http://192.168.1.5:8000" required />
+        </div>
+        <div class="modal-actions">
+          <button id="btn-reset-server" class="btn-secondary" type="button">Reset Default</button>
+          <button class="btn-primary" type="submit">Save &amp; Connect</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
