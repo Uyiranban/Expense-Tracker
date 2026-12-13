@@ -1,5 +1,5 @@
 // Paste your live Render backend URL here once deployed (e.g., "https://daily-expenses-api.onrender.com")
-const DEFAULT_CLOUD_API_URL = "https://YOUR-RENDER-APP.onrender.com";
+const DEFAULT_CLOUD_API_URL = "https://expense-tracker-ekpz.onrender.com";
 
 function getDefaultApiBaseUrl() {
   const hasCloudUrl =
